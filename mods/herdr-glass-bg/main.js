@@ -61,6 +61,31 @@ const PARTS = [
   { header: "main", glass: "herdr-glass-pane", herdr: "pane" },
   { root: "toast", glass: "herdr-glass-toast", herdr: "toast" },
 ];
+
+// Spacing and text size: the two numbers in a layout people change most, and the two
+// settings.json can't reach (a layout's own look wins over it). The control bar writes
+// them to the shown layout, so cards move and terminals resize while it's dragged.
+// Spacing is one number for the root's padding, the gaps between blocks and the gap
+// between panes; nodes that already say gap 0 keep it (a pane frame inside its card).
+const GAPS = ["work", "work-body", "board-h", "board-v"];
+const SPACING = { min: 0, max: 14, fallback: 10 };
+const TEXT_SIZE = { min: 9, max: 18, fallback: 14 };
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// A slider's value as a whole number in range, so hand edits (10.5, "12") still pick one.
+const whole = (v, fallback, min, max) =>
+  clamp(Math.round(typeof v === "number" && Number.isFinite(v) ? v : fallback), min, max);
+const spacingOf = (d) => whole(d.padding, SPACING.fallback, SPACING.min, SPACING.max);
+const textOf = (d) => whole(d.font_size, TEXT_SIZE.fallback, TEXT_SIZE.min, TEXT_SIZE.max);
+
+function applySpacing(d, v) {
+  d.padding = v;
+  d.gap = v;
+  const n = nodes(d);
+  for (const id of GAPS) if (n[id] && "gap" in n[id]) n[id].gap = v;
+  const pane = n.main?.content?.pane;
+  if (pane && "gap" in pane) pane.gap = v;
+}
+
 // A tab block's pane header, where its mod is named.
 const headerOf = (d, id) => nodes(d)[id]?.content?.pane?.header?.content;
 
@@ -98,7 +123,15 @@ export default class Background extends View {
     this.current = null;
     this.level = null;
     this.components = null;
+    this.spacing = null;
+    this.text = null;
     this.message = null;
+    // The control bars' widths (for turning a pointer x into a value), which one is being
+    // dragged, and the one-at-a-time save queue the drags feed.
+    this.trackW = {};
+    this.dragging = null;
+    this.saving = false;
+    this.queued = null;
     this.handle = cx.focus_handle();
     this.handle.focus();
     if (checking()) return;
@@ -135,18 +168,27 @@ export default class Background extends View {
     }
   }
 
-  read(d) {
+  read(d, fromDisk) {
     this.current = typeof d.background?.image === "string" ? d.background.image : null;
     this.level = levelOf(d);
     this.components = componentsOf(d);
+    // Keep the value a drag just set: a save in flight is behind it, not ahead of it.
+    // fromDisk is for a failed save: then the file is the truth, not the drag.
+    if (!this.saving || fromDisk) {
+      this.spacing = spacingOf(d);
+      this.text = textOf(d);
+    }
   }
 
   // Read the shown layout, change it, write it back only if nobody changed it meanwhile.
-  edit(cx, change) {
+  // `done` runs after the write, or straight away on a refused layout, so a slider can
+  // send its next value.
+  edit(cx, change, done) {
     const layout = shared("layout");
     if (SHIPPED.includes(layout)) {
       this.message = `“${layout}” is Herdr's own layout and is reset on start. Switch to your own layout first.`;
       cx.notify();
+      done?.();
       return;
     }
     cx.spawn(async (cx) => {
@@ -159,9 +201,53 @@ export default class Background extends View {
         this.message = null;
       } catch (e) {
         this.message = `Couldn't save the layout: ${e}`;
+        // The file didn't take it: put the control bars back on what's really there,
+        // so a readout never claims a value the layout didn't get.
+        try { this.read(JSON.parse((await readTextFile(this.file())) ?? "{}"), true); } catch { /* unreadable: leave it */ }
+        // Values already queued behind this one were written from the same stale read.
+        this.queued = null;
       }
       cx.notify();
+      done?.();
     });
+  }
+
+  // A drag fires many times a second and writeTextFile rejects a file that changed
+  // underneath it, so saves run one at a time and the newest value waits for the next.
+  queue(cx, fn, value) {
+    this.queued = { fn, value };
+    if (!this.saving) this.save(cx);
+  }
+
+  save(cx) {
+    const job = this.queued;
+    if (!job) { this.saving = false; return; }
+    this.queued = null;
+    this.saving = true;
+    this.edit(cx, (d) => job.fn(d, job.value), () => this.save(cx));
+  }
+
+  setSpacing(value, cx) {
+    if (value === this.spacing) return;
+    this.spacing = value;
+    cx.notify();
+    this.queue(cx, applySpacing, value);
+  }
+
+  setText(value, cx) {
+    if (value === this.text) return;
+    this.text = value;
+    cx.notify();
+    this.queue(cx, (d, v) => { d.font_size = v; }, value);
+  }
+
+  // A pointer x on a control bar as one of its steps. The width comes from the event's own
+  // bounds, so a press works from the first frame; the measured width is the fallback.
+  slideTo(id, opts, x, width, pick, cx) {
+    const w = width ?? this.trackW[id];
+    if (!w) return;
+    const t = clamp((x ?? 0) / w, 0, 1);
+    pick(Math.round(opts.min + t * (opts.max - opts.min)), cx);
   }
 
   apply(name, cx) {
@@ -212,6 +298,29 @@ export default class Background extends View {
         .text_size(12).cursor_pointer().bg(key === on ? t.selected : "#00000000")
         .text_color(key === on ? t.foreground : t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
         .on_click((_e, cx) => pick(key, cx)).child(label)));
+    // A control bar: one segment per step. Press or drag anywhere on it to set the value;
+    // moves are tracked across the window, so a drag that leaves the bar keeps going.
+    const slider = (id, opts, value, pick) => {
+      const on = clamp(value ?? opts.fallback, opts.min, opts.max) - opts.min;
+      const segs = [];
+      for (let i = 0; i <= opts.max - opts.min; i++)
+        segs.push(div().id(`${id}-${i}`).flex_1().h(7).rounded(4).bg(i <= on ? t.accent : t.raised));
+      return h_flex().id(id).h(18).items_center().gap(3).cursor_pointer()
+        .on_size_change((size, _cx) => { this.trackW[id] = size.width; })
+        .on_mouse_down("left", (e, cx) => {
+          this.dragging = id;
+          this.slideTo(id, opts, e.local_position?.x, e.bounds?.width, pick, cx);
+        })
+        .on_window_mouse_move((e, cx) => {
+          if (this.dragging !== id) return;
+          // A drag released outside the window gets no mouse-up; the next move says so.
+          if (e.pressed_button !== "left") { this.dragging = null; return; }
+          this.slideTo(id, opts, e.local_position.x, e.bounds?.width, pick, cx);
+        })
+        .on_window_mouse_up("left", () => { if (this.dragging === id) this.dragging = null; })
+        .children(segs);
+    };
+    const readout = (v) => div().text_size(12).text_color(t.muted).child(`${v}px`);
     const tile = (name) => {
       const on = name === this.current;
       return v_flex().id(`bg-${name}`).w(170).gap(6).p(5).rounded(10).cursor_pointer()
@@ -231,6 +340,12 @@ export default class Background extends View {
       .child(v_flex().gap(6)
         .child(heading("Glass"))
         .child(segmented("glass", LEVELS.map(l => [l.id, l.label]), this.level, (id, cx) => this.glass(LEVELS.find(l => l.id === id), cx))))
+      .child(v_flex().gap(6)
+        .child(heading("Spacing", readout(this.spacing ?? SPACING.fallback)))
+        .child(slider("spacing", SPACING, this.spacing, (v, cx) => this.setSpacing(v, cx))))
+      .child(v_flex().gap(6)
+        .child(heading("Terminal text", readout(this.text ?? TEXT_SIZE.fallback)))
+        .child(slider("text", TEXT_SIZE, this.text, (v, cx) => this.setText(v, cx))))
       .child(v_flex().gap(6)
         .child(heading("Image", open))
         // A scrollbar wraps its list, so a max_h on it never reaches the layout. Give an outer

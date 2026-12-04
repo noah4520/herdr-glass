@@ -4,6 +4,14 @@ Herdr Glass follows [semantic versioning](https://semver.org): a patch release f
 minor release adds something or re-clones the mods for a newer Herdr, and a major release
 changes file names or needs a fresh install. The current number is in `VERSION`.
 
+## Unreleased
+
+- **Appearance** gains two control bars: **Spacing** for the gap between the cards (and the
+  padding around the window), and **Terminal text** for the terminals' font size. Press or
+  drag either one and the window follows while you drag, because it writes the shown
+  layout. These are the two looks `settings.json` can't reach: a layout's own `padding`,
+  `gap` and `font_size` win over it, so before this they could only be changed in the JSON.
+
 ## 0.1.1 — 2026-11-25
 
 Built on herdr-app 0.1.18: the cloned mods are re-based on Herdr 0.1.18's, keeping Herdr
