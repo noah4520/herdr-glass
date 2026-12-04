@@ -58,12 +58,27 @@ sits 8px from the card's edge with an 8px radius, and text and icons start 16px 
   Dragging the sidebar narrow also gives the rail and its taller top block.
 - **Appearance** (sidebar footer, palette icon; mod `herdr-glass-bg`, named for the
   background pictures it holds): a dialog styled like Herdr's Settings: a title, no
-  buttons, every click applies at once, Esc or a click outside closes it (not `modal`). Refuses Herdr's own layouts (they reset on start). Three sections:
+  buttons, every click applies at once, Esc or a click outside closes it (not `modal`). Refuses Herdr's own layouts (they reset on start). Five sections:
   - **Glass**, a segmented control for how see-through the cards are, for bright
     pictures: Clear / Light (default) / Medium / Tinted / Solid = card alpha
     `40`/`66`/`99`/`c2`/`eb` on `#15171d` (sidebar, tabs, status, panel) and pane alpha
     `bf`/`d9`/`e6`/`f0`/`fa` on `#21252b`; the shown level is the one closest to the
     sidebar's alpha.
+  - **Spacing**, a control bar of 15 steps (0 to 14px, shown as `Npx` on the right):
+    the root's `padding` and `gap`, plus the `gap` of every container block the layout
+    gives one to (`sidebar`, `work`, `work-body`, `board-h`, `board-v`; absent ids are
+    skipped). A node without a `gap` of its own keeps that, so a pane frame's 0 inside
+    its card stays 0.
+  - **Terminal text**, a control bar of 10 steps (9 to 18px): the root's `font_size`,
+    the terminals' own size and the one `settings.json` can't set while a layout says
+    otherwise.
+  - Both bars are press-and-drag: a press sets the value under the pointer, moves are
+    tracked across the window so a drag that leaves the bar keeps going, and a release
+    outside the window is caught by the next move that reports no button held. Each
+    value is written to the shown layout, so the window follows while dragging. Saves
+    run one at a time (the newest value waits for the next), because `writeTextFile`
+    refuses a file that changed underneath it; a rejected save puts both bars back on
+    what the file really says, so a readout never claims a value the layout didn't get.
   - **Image**, with "Open folder" at the section's top right: it opens
     `~/.config/herdr-app/backgrounds/` in Finder, and people add or delete pictures
     there themselves (no editing in the dialog). Thumbnails are Default (Graphite,
@@ -178,4 +193,8 @@ sits 8px from the card's edge with an 8px radius, and text and icons start 16px 
   first open), and picking one changes the window within a second. The Components
   switch moves Spaces, Agents, pane headers and notifications between the restyled and
   Herdr's versions.
+- Dragging **Spacing** moves the cards together or apart and the window keeps the same
+  look; dragging **Terminal text** resizes the terminal text. Each readout (`Npx`) matches
+  the layout file's `padding`/`gap` and `font_size` after the drag, and `herdr-app status`
+  stays clean.
 - Pane corners are rounded on all four sides with no square edges showing.
