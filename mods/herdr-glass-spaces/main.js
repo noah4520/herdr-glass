@@ -1,4 +1,4 @@
-// glass: a clone of Herdr's `spaces` mod 0.1.18 (Apache-2.0, see NOTICE), changed for Herdr Glass:
+// glass: a clone of Herdr's `spaces` mod 0.1.21 (Apache-2.0, see NOTICE), changed for Herdr Glass:
 // no coloured letter avatar in front of a space.
 // Workspace spaces: stable colored avatars, worktrees under their checkout,
 // grouped by machine when more than one is known. After a space's name, the repo

@@ -4,8 +4,8 @@ A dark frosted-glass window for Herdr. Every region is a translucent rounded car
 floating over a soft background picture, with the terminal on a neutral
 dark. Agents are grouped by space, and an Appearance dialog changes the picture, how
 see-through the glass is, and whether the sidebar lists are restyled or Herdr's own. It
-restyles Herdr's window and adds no panels of its own. Herdr Glass 0.1.1, built on
-herdr-app 0.1.18.
+restyles Herdr's window and adds no panels of its own. Herdr Glass 0.1.1, with its
+mods synced to herdr-app 0.1.21.
 
 ![Herdr Glass](preview.png)
 
@@ -97,7 +97,7 @@ sits 8px from the card's edge with an 8px radius, and text and icons start 16px 
   `terminal_opacity: 0` (the rounded pane frame paints the dark, not the square terminal),
   `padding 10`, `gap 10`, `preview: layouts/herdr-glass.svg`.
 - `themes/herdr-glass.json`: the layout's own theme (a neutral dark with the Tomorrow Night palette).
-- Mods (`mod.clone` copies of Herdr's 0.1.18, except `herdr-glass-bg`):
+- Mods (`mod.clone` copies of Herdr's 0.1.21, except `herdr-glass-bg`):
   - `herdr-glass-tabs` (from `tabs`): drops the bar's bottom border and uses the
     spacing above (8px edge padding, 26px pills with an 8px radius). When its block has
     blocks after it in its row, it leaves them the right edge and ends with a 3px gap.

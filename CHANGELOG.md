@@ -4,6 +4,15 @@ Herdr Glass follows [semantic versioning](https://semver.org): a patch release f
 minor release adds something or re-clones the mods for a newer Herdr, and a major release
 changes file names or needs a fresh install. The current number is in `VERSION`.
 
+## Unreleased
+
+The cloned mods are synced with herdr-app 0.1.21, keeping Herdr Glass's changes. The layout
+stays on the design it took from Herdr 0.1.18, not the one Herdr redesigned in 0.1.19.
+
+- **Sidebar**: the dot beside Settings also shows when an update is available but not
+  downloaded yet.
+- **Status bar**: the command palette's shortcut is written the way Herdr writes it now.
+
 ## 0.1.1 — 2026-11-25
 
 Built on herdr-app 0.1.18: the cloned mods are re-based on Herdr 0.1.18's, keeping Herdr

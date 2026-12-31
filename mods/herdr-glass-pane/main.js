@@ -1,4 +1,4 @@
-// glass: a clone of Herdr's `pane` mod 0.1.18 (Apache-2.0, see NOTICE), changed for Herdr Glass:
+// glass: a clone of Herdr's `pane` mod 0.1.21 (Apache-2.0, see NOTICE), changed for Herdr Glass:
 // the header's content sits 16px from the pane's rounded edge instead of 10px.
 // A pane's header, for layouts that frame their panes:
 //   { "tab": "active", "pane": { "header": { "content": { "mod": "herdr-glass-pane" } } } }

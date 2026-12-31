@@ -7,7 +7,7 @@ restyles Herdr's own window and adds no panels of its own.
 
 ![Herdr Glass](preview.png)
 
-Version 0.1.1, built on herdr-app 0.1.18. What changed in each version is in
+Version 0.1.1, with its mods synced to herdr-app 0.1.21. What changed in each version is in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
@@ -116,7 +116,7 @@ want them.
 | `RECIPE.md` | The brief an agent can install or rebuild Herdr Glass from |
 
 The seven mods from `herdr-glass-tabs` to `herdr-glass-toast` are `mod.clone` copies of
-Herdr's own mods (0.1.18) with small changes, so they don't follow Herdr updates. The
+Herdr's own mods (0.1.21) with small changes, so they don't follow Herdr updates. The
 Components switch in Appearance puts Spaces, Agents, pane headers and notifications back
 on Herdr's versions at any time; the tab bar, sidebar rows and status bar stay Herdr
 Glass's.

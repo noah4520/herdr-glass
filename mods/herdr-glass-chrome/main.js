@@ -1,4 +1,4 @@
-// glass: a clone of Herdr's `workspace-chrome` mod 0.1.18 (Apache-2.0, see NOTICE), changed
+// glass: a clone of Herdr's `workspace-chrome` mod 0.1.21 (Apache-2.0, see NOTICE), changed
 // for Herdr Glass: an Appearance row in the footer, and on the macOS rail a taller brand block
 // with the fold button under the traffic lights.
 import { View, div, image, svg } from "gpui-kit";
@@ -52,11 +52,12 @@ export default class WorkspaceChrome extends View {
         .text_color(dim ? t.dim : t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
         .on_click(action).child(svg(`mods/herdr-glass-chrome/${icon}.svg`).size(14))
         .when(!collapsed, el => el.child(label));
-      const ready = div().size(6).rounded_full().bg(t.accent);
+      const { app, mode } = updates();
+      const dot = div().size(6).rounded_full().bg(t.accent);
       return v_flex().size_full().bg(t.chrome).border_t(1).border_color(t.border).px(8).pt(4).pb(8).text_size(13)
         .when(collapsed, el => el.px(0).items_center())
         .child(row("settings", "settings", "Settings", false, () => run("app.settings"))
-          .when(Boolean(updates().app.ready), el => el.child(collapsed ? ready.absolute().top(5).right(6) : ready)))
+          .when(Boolean(app.ready || (app.available && !(mode === "auto" && app.downloading))), el => el.child(collapsed ? dot.absolute().top(5).right(6) : dot)))
         .child(row("appearance", "palette", "Appearance", false, () => run("mod.open", { name: "herdr-glass-bg" })))
         .child(row("machine", "plus", "Add machine", true, () => run("mod.open", { name: "machine-add" })));
     }

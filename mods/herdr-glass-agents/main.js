@@ -1,4 +1,4 @@
-// glass: a clone of Herdr's `agents` mod 0.1.18 (Apache-2.0, see NOTICE), changed for Herdr Glass:
+// glass: a clone of Herdr's `agents` mod 0.1.21 (Apache-2.0, see NOTICE), changed for Herdr Glass:
 // grouped by space by default, the fold chevron right after a group's name, and no » unfold
 // button on the rail (herdr-glass-chrome has it under the traffic lights).
 // Agents in grouped or priority views; parents take their most urgent sub-agent's place.

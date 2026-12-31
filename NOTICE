@@ -10,17 +10,17 @@ defaults/), which is licensed under the Apache License 2.0 (licenses/Herdr-Apach
 
 - layouts/herdr-glass.json, from Herdr's `main` layout (0.1.18): restyled as glass cards,
   with a background picture, its own theme and notifications mod.
-- mods/herdr-glass-tabs, from `tabs` (0.1.18): no bottom border; the sidebar's
+- mods/herdr-glass-tabs, from `tabs` (0.1.21): no bottom border; the sidebar's
   spacing.
-- mods/herdr-glass-pane, from `pane` (0.1.18): the header's content further in.
-- mods/herdr-glass-chrome, from `workspace-chrome` (0.1.18): an Appearance row in the
+- mods/herdr-glass-pane, from `pane` (0.1.21): the header's content further in.
+- mods/herdr-glass-chrome, from `workspace-chrome` (0.1.21): an Appearance row in the
   footer; on the macOS rail, the fold button under the traffic lights.
-- mods/herdr-glass-spaces, from `spaces` (0.1.18): no letter avatars.
-- mods/herdr-glass-agents, from `agents` (0.1.18): grouped by space by default, the fold
+- mods/herdr-glass-spaces, from `spaces` (0.1.21): no letter avatars.
+- mods/herdr-glass-agents, from `agents` (0.1.21): grouped by space by default, the fold
   chevron after the group's name, no unfold button on the rail.
-- mods/herdr-glass-status, from `workspace-status` (0.1.18): no top border line; text
+- mods/herdr-glass-status, from `workspace-status` (0.1.21): no top border line; text
   further in.
-- mods/herdr-glass-toast, from `toast` (0.1.18): a colour bar by level, the agent's live
+- mods/herdr-glass-toast, from `toast` (0.1.21): a colour bar by level, the agent's live
   title in the body.
 
 Each of those mods' main.js starts with a note of what was changed.

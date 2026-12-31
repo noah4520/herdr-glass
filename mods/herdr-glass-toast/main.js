@@ -1,4 +1,4 @@
-// glass: a clone of Herdr's `toast` mod 0.1.18 (Apache-2.0, see NOTICE), changed for Herdr Glass:
+// glass: a clone of Herdr's `toast` mod 0.1.21 (Apache-2.0, see NOTICE), changed for Herdr Glass:
 // a colour bar by level, and an agent's live title in the body.
 // Notifications for the glass layout. Herdr's body for an agent is "<space> / <tab name>",
 // and an unnamed tab is called "1", so name the agent by its live title instead,
