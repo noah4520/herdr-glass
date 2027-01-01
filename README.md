@@ -53,8 +53,7 @@ is: `ctrl-shift-l` switches between layouts.
 **What it needs**
 
 - The Herdr app, opened at least once. Herdr Glass is built and tested on herdr-app
-  0.1.18,
-  on macOS. Linux should work but is untested; Windows isn't supported (Appearance
+  0.1.21, on macOS. Linux should work but is untested; Windows isn't supported (Appearance
   runs `sh`).
 - Optional: MesloLGM Nerd Font Mono for the terminals
   (`brew install --cask font-meslo-lg-nerd-font`). Without it they use JetBrains Mono.
